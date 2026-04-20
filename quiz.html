@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Quiz Pro</title>
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Poppins;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .container {
+            width: 420px;
+            padding: 30px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+        .top {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .progress {
+            height: 6px;
+            background: #00f2fe;
+            width: 0%;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            transition: 0.3s;
+        }
+
+        #question {
+            margin: 20px 0;
+        }
+
+        .option {
+            display: block;
+            margin: 10px;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.15);
+            transition: 0.3s;
+        }
+
+        .option:hover {
+            background: #00f2fe;
+            color: black;
+        }
+
+        .correct {
+            background: #00c853 !important;
+        }
+
+        .wrong {
+            background: #d50000 !important;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            background: #ff416c;
+            color: white;
+            cursor: pointer;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2 id="title"></h2>
+
+        <div class="top">
+            <div id="timer">⏱️ 10</div>
+            <div id="score">Score: 0</div>
+        </div>
+
+        <div class="progress" id="progress"></div>
+
+        <h3 id="question"></h3>
+
+        <div id="options"></div>
+
+        <button onclick="nextQ()">Next ➡</button>
+
+    </div>
+
+
+    <script>
+
+        let data = JSON.parse(localStorage.getItem("quizData")) || {
+            subject: "physics",
+            count: 5
+        };
+
+        const DB = {
+
+            physics: [
+                { q: "Unit of force?", o: ["Newton", "Joule", "Watt", "Volt"], a: "Newton" },
+                { q: "Gravity value?", o: ["9.8", "10", "8", "7"], a: "9.8" },
+                { q: "Speed formula?", o: ["d/t", "t/d", "m*v", "v/t"], a: "d/t" },
+                { q: "Energy unit?", o: ["Joule", "Newton", "Watt", "Pascal"], a: "Joule" }
+            ],
+
+            maths: [
+                { q: "2 + 2 ?", o: ["3", "4", "5", "6"], a: "4" },
+                { q: "5 × 6 ?", o: ["30", "20", "25", "15"], a: "30" }
+            ],
+
+            chemistry: [
+                { q: "H2O is?", o: ["Water", "Oxygen", "Hydrogen", "Salt"], a: "Water" }
+            ],
+
+            biology: [
+                { q: "Basic unit of life?", o: ["Cell", "Tissue", "Organ", "Atom"], a: "Cell" }
+            ]
+        };
+        let pool = DB[data.subject];
+        pool = pool.sort(() => Math.random() - 0.5);
+        let quiz = pool.slice(0, data.count);
+
+        let index = 0;
+        let score = 0;
+        let time = 10;
+        let timer;
+
+        document.getElementById("title").innerText =
+            data.subject.toUpperCase() + " QUIZ";
+
+        function load() {
+
+            resetTimer();
+
+            let q = quiz[index];
+            document.getElementById("question").innerText = q.q;
+
+            let html = "";
+
+            q.o.forEach(option => {
+                html += `
+                    <div class="option"
+                         onclick="check(this,'${option}')">
+                         ${option}
+                    </div>`;
+            });
+
+            document.getElementById("options").innerHTML = html;
+
+            document.getElementById("progress").style.width =
+                (index / quiz.length) * 100 + "%";
+        }
+
+        function check(element, answer) {
+
+            let correctAnswer = quiz[index].a;
+
+            if (answer === correctAnswer) {
+                element.classList.add("correct");
+                score++;
+            } else {
+                element.classList.add("wrong");
+            }
+
+            document.getElementById("score").innerText =
+                "Score: " + score;
+
+            clearInterval(timer);
+        }
+        function nextQ() {
+            index++;
+
+            if (index < quiz.length) {
+                load();
+            } else {
+                finish();
+            }
+        }
+
+        function resetTimer() {
+
+            time = 10;
+            document.getElementById("timer").innerText = "⏱️ " + time;
+
+            clearInterval(timer);
+
+            timer = setInterval(() => {
+                time--;
+
+                document.getElementById("timer").innerText =
+                    "⏱️ " + time;
+
+                if (time === 0) {
+                    nextQ();
+                }
+
+            }, 1000);
+        }
+
+        function finish() {
+            document.body.innerHTML = `
+                <h1>🏆 Quiz Finished</h1>
+                <h2>${score} / ${quiz.length}</h2>
+                <button onclick="location.reload()">Restart</button>
+            `;
+        }
+
+        load();
+
+    </script>
+
+</body>
+</html>

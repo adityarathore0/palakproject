@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Quiz Setup Ultimate</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Poppins;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #141e30, #243b55);
+            color: white;
+            transition: 0.4s;
+        }
+
+        body.light {
+            background: #f4f4f4;
+            color: #111;
+        }
+
+        .container {
+            text-align: center;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 150px);
+            gap: 20px;
+        }
+
+        .card {
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px cyan;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            background: #ff416c;
+            color: white;
+        }
+
+        .toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="toggle">
+        <button onclick="toggleTheme()">🌙 Mode</button>
+        <button onclick="toggleSound()">🔊 Sound</button>
+    </div>
+
+    <div class="container">
+
+        <div id="classPage">
+            <h2>Select Class</h2>
+            <div class="grid">
+                <div class="card" onclick="selectClass('9')">9</div>
+                <div class="card" onclick="selectClass('10')">10</div>
+                <div class="card" onclick="selectClass('11')">11</div>
+                <div class="card" onclick="selectClass('12')">12</div>
+            </div>
+        </div>
+
+        <div id="subjectPage" class="hidden">
+            <h2>Select Subject</h2>
+            <div class="grid">
+                <div class="card" onclick="selectSubject('physics')">Physics</div>
+                <div class="card" onclick="selectSubject('chemistry')">Chemistry</div>
+                <div class="card" onclick="selectSubject('biology')">Biology</div>
+                <div class="card" onclick="selectSubject('maths')">Maths</div>
+            </div>
+            <button onclick="back(1)">⬅ Back</button>
+        </div>
+
+        <div id="difficultyPage" class="hidden">
+            <h2>Select Difficulty</h2>
+            <div class="grid">
+                <div class="card" onclick="selectDifficulty('easy')">Easy</div>
+                <div class="card" onclick="selectDifficulty('medium')">Medium</div>
+                <div class="card" onclick="selectDifficulty('hard')">Hard</div>
+            </div>
+            <button onclick="back(2)">⬅ Back</button>
+        </div>
+
+        <div id="countPage" class="hidden">
+            <h2>Number of Questions</h2>
+            <div class="grid">
+                <div class="card" onclick="startQuiz(5)">5</div>
+                <div class="card" onclick="startQuiz(10)">10</div>
+
+                <a href="quiz.html" class="card" style="color:white">
+                    <b>15</b>
+                </a>
+            </div>
+
+            <button onclick="back(3)">⬅ Back</button>
+        </div>
+
+    </div>
+
+    <script>
+
+        let data = JSON.parse(localStorage.getItem("quizData")) || {};
+        let soundOn = true;
+
+        function selectClass(cls) {
+            data.class = cls;
+            next("classPage", "subjectPage");
+        }
+
+        function selectSubject(sub) {
+            data.subject = sub;
+            next("subjectPage", "difficultyPage");
+        }
+
+        function selectDifficulty(level) {
+            data.level = level;
+            next("difficultyPage", "countPage");
+        }
+
+        function startQuiz(count) {
+            data.count = count;
+
+            localStorage.setItem("quizData", JSON.stringify(data));
+
+            alert("Setup Complete 🚀");
+
+            window.location.href = "quiz.html";
+        }
+
+        function next(hide, show) {
+            play();
+
+            document.getElementById(hide).classList.add("hidden");
+            document.getElementById(show).classList.remove("hidden");
+        }
+
+        function back(step) {
+            play();
+
+            if (step === 1) {
+                next("subjectPage", "classPage");
+            }
+
+            if (step === 2) {
+                next("difficultyPage", "subjectPage");
+            }
+
+            if (step === 3) {
+                next("countPage", "difficultyPage");
+            }
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle("light");
+        }
+
+        function toggleSound() {
+            soundOn = !soundOn;
+        }
+
+        function play() {
+            if (soundOn) {
+                let audio = new Audio(
+                    "https://www.soundjay.com/buttons/sounds/button-3.mp3"
+                );
+                audio.play();
+            }
+        }
+
+        if (data.class) {
+            document.getElementById("classPage").classList.add("hidden");
+            document.getElementById("subjectPage").classList.remove("hidden");
+        }
+
+    </script>
+
+</body>
+</html>
